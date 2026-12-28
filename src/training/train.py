@@ -1,4 +1,4 @@
-"""Entraînement : du CNN from scratch (approche 1).
+"""Entraînement : --model scratch (approche 1), resnet18 (approche 2).
 
  Le jeu de test n'est jamais évalué ici.
 
@@ -24,6 +24,7 @@ from sklearn.metrics import (accuracy_score, classification_report,
 from cnn import SmallCNN
 from preprocessing import (CLASSES, SIZE, TEXT_ZONES, compute_train_stats,
                            make_loaders, set_seed)
+from transfer import FrozenResNet18
 
 LABELS = list(range(len(CLASSES)))
 
@@ -67,6 +68,8 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--weight-decay", type=float, default=1e-4)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--model", choices=["scratch", "resnet18"], default="scratch")
+    ap.add_argument("--no-pretrained", action="store_true", help="tests hors ligne")
     ap.add_argument("--fold", type=int, choices=[0, 1, 2, 3],
                     help="pli de validation croisée (le test reste exclu)")
     args = ap.parse_args()
@@ -84,10 +87,15 @@ def main():
         df.loc[dev, "split"] = np.where(df.loc[dev, "fold"] == args.fold, "val", "train")
         assert df.groupby("num").split.nunique().max() == 1, "Fuite entre ensembles"
     stats = compute_train_stats(df, args.root)
-    kind = "scratch"
+    kind = "scratch" if args.model == "scratch" else "imagenet"
     loaders = make_loaders(df, args.root, kind, stats, args.batch_size, seed=args.seed)
 
-    model, name = SmallCNN().to(device), "SmallCNN"
+    if args.model == "scratch":
+        model, name = SmallCNN(), "SmallCNN"
+    else:
+        model = FrozenResNet18(pretrained=not args.no_pretrained)
+        name = "ResNet18 (backbone gelé)"
+    model = model.to(device)
     loss_fn = torch.nn.CrossEntropyLoss()  # validation : comparable entre approches
     optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=args.lr,
                                   weight_decay=args.weight_decay)
