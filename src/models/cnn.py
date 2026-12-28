@@ -1,0 +1,24 @@
+"""Approche 1 : CNN from scratch (4 blocs convolutifs, entrée 1x224x224)."""
+import torch.nn as nn
+
+
+def block(c_in: int, c_out: int) -> nn.Sequential:
+    return nn.Sequential(
+        nn.Conv2d(c_in, c_out, 3, padding=1, bias=False),  # biais inutile avec BatchNorm
+        nn.BatchNorm2d(c_out),
+        nn.ReLU(inplace=True),
+        nn.MaxPool2d(2),
+    )
+
+
+class SmallCNN(nn.Module):
+    def __init__(self, n_classes: int = 4, dropout: float = 0.4):
+        super().__init__()
+        self.features = nn.Sequential(
+            block(1, 32), block(32, 64), block(64, 128), block(128, 256))
+        self.classifier = nn.Sequential(
+            nn.AdaptiveAvgPool2d(1), nn.Flatten(),
+            nn.Dropout(dropout), nn.Linear(256, n_classes))
+
+    def forward(self, x):
+        return self.classifier(self.features(x))  # logits
