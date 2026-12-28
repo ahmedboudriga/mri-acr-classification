@@ -17,3 +17,15 @@ class FrozenResNet18(nn.Module):
 
     def forward(self, x):
         return self.net(x)
+
+
+class FineTuneResNet18(FrozenResNet18):
+    """Approche 3 : layer4 et la couche finale sont entraînées (BatchNorm figées)."""
+
+    def __init__(self, n_classes: int = 4, pretrained: bool = True):
+        super().__init__(n_classes, pretrained)
+        self.net.layer4.requires_grad_(True)
+
+    def param_groups(self, lr_head: float, lr_backbone: float):
+        return [dict(params=self.net.fc.parameters(), lr=lr_head),
+                dict(params=self.net.layer4.parameters(), lr=lr_backbone)]

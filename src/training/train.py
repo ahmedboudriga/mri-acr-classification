@@ -1,4 +1,5 @@
-"""Entraînement : --model scratch (approche 1), resnet18 (approche 2).
+"""Entraînement : --model scratch (approche 1), resnet18 (approche 2)
+ou resnet18_ft (approche 3).
 
  Le jeu de test n'est jamais évalué ici.
 
@@ -24,7 +25,7 @@ from sklearn.metrics import (accuracy_score, classification_report,
 from cnn import SmallCNN
 from preprocessing import (CLASSES, SIZE, TEXT_ZONES, compute_train_stats,
                            make_loaders, set_seed)
-from transfer import FrozenResNet18
+from transfer import FineTuneResNet18, FrozenResNet18
 
 LABELS = list(range(len(CLASSES)))
 
@@ -68,10 +69,11 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--weight-decay", type=float, default=1e-4)
     ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--model", choices=["scratch", "resnet18"], default="scratch")
+    ap.add_argument("--model", choices=["scratch", "resnet18", "resnet18_ft"], default="scratch")
     ap.add_argument("--no-pretrained", action="store_true", help="tests hors ligne")
     ap.add_argument("--fold", type=int, choices=[0, 1, 2, 3],
                     help="pli de validation croisée (le test reste exclu)")
+    ap.add_argument("--lr-backbone", type=float, default=1e-5, help="resnet18_ft : layer4")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -92,17 +94,29 @@ def main():
 
     if args.model == "scratch":
         model, name = SmallCNN(), "SmallCNN"
+    elif args.model == "resnet18_ft":
+        model = FineTuneResNet18(pretrained=not args.no_pretrained)
+        name = "ResNet18 (fine-tuning layer4 + class weights)"
     else:
         model = FrozenResNet18(pretrained=not args.no_pretrained)
         name = "ResNet18 (backbone gelé)"
     model = model.to(device)
     loss_fn = torch.nn.CrossEntropyLoss()  # validation : comparable entre approches
-    optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=args.lr,
+    train_loss_fn, class_weights = loss_fn, None
+    if args.model == "resnet18_ft":
+        counts = df[df.split == "train"].cls.value_counts().reindex(CLASSES)
+        class_weights = (counts.sum() / (len(CLASSES) * counts)).tolist()
+        train_loss_fn = torch.nn.CrossEntropyLoss(
+            weight=torch.tensor(class_weights, dtype=torch.float32, device=device))
+        params = model.param_groups(args.lr, args.lr_backbone)
+    else:
+        params = [p for p in model.parameters() if p.requires_grad]
+    optimizer = torch.optim.AdamW(params, lr=args.lr,
                                   weight_decay=args.weight_decay)
     scaler = torch.amp.GradScaler(enabled=device.type == "cuda")
 
     config = dict(
-        model=name, parameters=sum(p.numel() for p in model.parameters()),
+        model=name, class_weights=class_weights, parameters=sum(p.numel() for p in model.parameters()),
         trainable_parameters=sum(p.numel() for p in model.parameters() if p.requires_grad),
         hyperparameters={k: v for k, v in vars(args).items() if k not in ("root", "out")},
         preprocessing=dict(kind=kind, size=SIZE, mean=stats[0], std=stats[1], text_zones=TEXT_ZONES),
@@ -114,7 +128,7 @@ def main():
     history, best, wait, start = [], -1.0, 0, time.time()
     for epoch in range(1, args.epochs + 1):
         t = time.time()
-        tr_loss, tr_y, tr_p, _ = run_epoch(model, loaders["train"], loss_fn, device,
+        tr_loss, tr_y, tr_p, _ = run_epoch(model, loaders["train"], train_loss_fn, device,
                                            optimizer, scaler)
         va_loss, va_y, va_p, _ = run_epoch(model, loaders["val"], loss_fn, device)
         row = dict(epoch=epoch,
