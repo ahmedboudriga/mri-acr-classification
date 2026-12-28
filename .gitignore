@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+.ipynb_checkpoints/
+dataset2/
+eda_local/
+*PRIVATE*
+*.zip
+*.jpg
+*.jpeg
+*.png
+*.dcm
+*.pt
+*.pth
