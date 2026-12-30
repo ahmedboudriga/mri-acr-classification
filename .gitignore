@@ -12,3 +12,10 @@ eda_local/
 *.pt
 *.pth
 resultats_prives/
+
+.venv/
+/data/
+/runs/
+*.pt
+*.zip
+*PRIVATE*
