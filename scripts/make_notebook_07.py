@@ -14,11 +14,13 @@ def code(src):
             "outputs": [], "execution_count": None}
 
 
-cnn_v2_src   = (REPO / "src/models/cnn_v2.py").read_text()
-cnn_src      = (REPO / "src/models/cnn.py").read_text()
-train_v2_src = (REPO / "src/training/train_v2.py").read_text()
-prep_v2_src  = (REPO / "src/data/preprocessing_v2.py").read_text()
-transfer_src = (REPO / "src/models/transfer.py").read_text()
+cnn_v2_src    = (REPO / "src/models/cnn_v2.py").read_text()
+cnn_src       = (REPO / "src/models/cnn.py").read_text()
+train_v2_src  = (REPO / "src/training/train_v2.py").read_text()
+prep_v2_src   = (REPO / "src/data/preprocessing_v2.py").read_text()
+transfer_src  = (REPO / "src/models/transfer.py").read_text()
+patients_src  = (REPO / "src/data/patients.py").read_text()
+split_v2_src  = (REPO / "src/data/split_v2.py").read_text()
 
 cells = [
 
@@ -57,41 +59,46 @@ code("!pip install -q torch torchvision scikit-learn matplotlib pandas pillow"),
 
 md("## 2. Écriture des scripts"),
 code("%%writefile /content/src/data/preprocessing_v2.py\n"    + prep_v2_src),
+code("%%writefile /content/src/data/patients.py\n"            + patients_src),
+code("%%writefile /content/src/data/split_v2.py\n"            + split_v2_src),
 code("%%writefile /content/src/models/cnn.py\n"               + cnn_src),
 code("%%writefile /content/src/models/cnn_v2.py\n"            + cnn_v2_src),
 code("%%writefile /content/src/models/transfer.py\n"          + transfer_src),
 code("%%writefile /content/src/training/train_v2.py\n"        + train_v2_src),
 
 md("## 3. Vérification du split v2\n\n"
-   "> Si `split_v2_PRIVATE.csv` est absent du zip, re-exécuter le notebook 06 d'abord."),
+   "> Si `split_v2_PRIVATE.csv` est absent, il est régénéré automatiquement."),
 code(
     "import pandas as pd\n"
     "\n"
+    "os.chdir(workdir)\n"
     "split_path = 'eda_local/split_v2_PRIVATE.csv'\n"
+    "\n"
     "if not os.path.exists(split_path):\n"
-    "    raise FileNotFoundError(\n"
-    "        'split_v2_PRIVATE.csv absent. Exécuter le notebook 06 et '\n"
-    "        'téléverser le fichier dans eda_local/ ou relancer avec le zip mis à jour.')\n"
+    "    print('split_v2_PRIVATE.csv absent → régénération...')\n"
+    "    if not os.path.exists('eda_local/patients_PRIVATE.csv'):\n"
+    "        print('  génération patients_PRIVATE.csv...')\n"
+    "        !python /content/src/data/patients.py\n"
+    "    print('  génération split_v2_PRIVATE.csv (~1 min)...')\n"
+    "    !python /content/src/data/split_v2.py\n"
     "\n"
     "df = pd.read_csv(split_path, keep_default_na=False)\n"
-    "print('Split v2 chargé :', df.split.value_counts().to_dict())\n"
+    "print('Split v2 :', df.split.value_counts().to_dict())\n"
     "print(pd.crosstab(df.split, df.cls).reindex(['train','val','test']))"
 ),
 
 md("## 4. Entraînement — 4 plis (scratch_v2, focal loss, class weights)"),
 code(
-    "import subprocess, json\n"
+    "import subprocess, json, sys\n"
     "\n"
-    "ROOT = workdir if workdir == '/content/projet' else '/content/projet'\n"
-    "# Adapter si le zip extrait dans /content/projet/data\n"
-    "if not pathlib.Path(ROOT, 'eda_local').exists():\n"
-    "    ROOT = workdir\n"
+    "ROOT = workdir\n"
     "\n"
     "results = []\n"
     "for fold in range(4):\n"
     "    out = f'/content/runs/cnn_v2_fold{fold}'\n"
+    "    os.makedirs(out, exist_ok=True)\n"
     "    cmd = [\n"
-    "        'python', '/content/src/training/train_v2.py',\n"
+    "        sys.executable, '/content/src/training/train_v2.py',\n"
     "        '--root', ROOT,\n"
     "        '--out',  out,\n"
     "        '--model', 'scratch_v2',\n"
@@ -104,13 +111,17 @@ code(
     "        '--lr', '1e-3',\n"
     "    ]\n"
     "    print(f'\\n=== Pli {fold} ===')\n"
-    "    r = subprocess.run(cmd, capture_output=False, text=True)\n"
+    "    r = subprocess.run(cmd, text=True, capture_output=True)\n"
+    "    print(r.stdout[-3000:] if r.stdout else '')\n"
+    "    if r.returncode != 0:\n"
+    "        print('STDERR:', r.stderr[-2000:])\n"
+    "        raise RuntimeError(f'Pli {fold} a échoué (code {r.returncode})')\n"
     "    rep = json.loads(open(f'{out}/val_report.json').read())\n"
     "    results.append(rep)\n"
     "    print(f'Pli {fold} → macro-F1 val = {rep[\"image_macro_f1\"]:.3f}')\n"
     "\n"
-    "f1s = [r['image_macro_f1'] for r in results]\n"
     "import numpy as np\n"
+    "f1s = [r['image_macro_f1'] for r in results]\n"
     "print(f'\\nMoyenne macro-F1 val : {np.mean(f1s):.3f} ± {np.std(f1s):.3f}')"
 ),
 
