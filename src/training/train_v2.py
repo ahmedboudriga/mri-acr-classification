@@ -146,11 +146,36 @@ def main():
     print(f"Device : {device}")
 
     # ── Données ──────────────────────────────────────────────────────────
-    split_csv = args.root / "data/eda_local/split_v2_PRIVATE.csv"
-    if not split_csv.exists():
-        # fallback sur v1 si v2 pas encore généré
-        split_csv = args.root / "data/eda_local/split_PRIVATE.csv"
-        print(f"[WARN] split_v2 absent, utilisation de {split_csv.name}")
+    # Chercher le split dans root/data/eda_local/ ou root/eda_local/
+    for candidate in [
+        args.root / "data/eda_local/split_v2_PRIVATE.csv",
+        args.root / "eda_local/split_v2_PRIVATE.csv",
+    ]:
+        if candidate.exists():
+            split_csv = candidate
+            break
+    else:
+        # fallback v1
+        for candidate in [
+            args.root / "data/eda_local/split_PRIVATE.csv",
+            args.root / "eda_local/split_PRIVATE.csv",
+        ]:
+            if candidate.exists():
+                split_csv = candidate
+                print(f"[WARN] split_v2 absent, utilisation de {split_csv.name}")
+                break
+        else:
+            raise FileNotFoundError(
+                f"Aucun fichier split trouvé dans {args.root}/eda_local/ "
+                "ni dans {args.root}/data/eda_local/"
+            )
+
+    # Trouver le dossier contenant dataset2/
+    for data_root in [args.root / "data", args.root]:
+        if (data_root / "dataset2").exists():
+            break
+    else:
+        raise FileNotFoundError(f"dataset2/ introuvable sous {args.root}")
 
     df = pd.read_csv(split_csv, keep_default_na=False)
     assert df.groupby("patient" if "patient" in df.columns else "num").split.nunique().max() == 1
@@ -163,8 +188,8 @@ def main():
         df = filter_seqs(df)
 
     kind = "scratch" if args.model in ("scratch_v2", "scratch") else "imagenet"
-    stats = compute_train_stats(df, args.root / "data")
-    loaders = make_loaders_v2(df, args.root / "data", kind, stats,
+    stats = compute_train_stats(df, data_root)
+    loaders = make_loaders_v2(df, data_root, kind, stats,
                                args.batch_size, seed=args.seed)
 
     # ── Modèle ───────────────────────────────────────────────────────────
