@@ -9,7 +9,7 @@ Ce script écrit results/v2/test_cnn_v2_ensemble.json.
 import argparse, json, sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+REPO    = Path(__file__).resolve().parents[2]
 sys.path += [str(REPO / "src/data"), str(REPO / "src/models")]
 
 import numpy as np
@@ -22,7 +22,8 @@ from cnn_v2 import SmallCNNv2
 from preprocessing_v2 import CLASSES, MRIDataset, build_transform_v2
 
 LABELS  = list(range(len(CLASSES)))
-RUNS_V2 = REPO / "runs/cv_v2"
+# RUNS_V2 peut être surchargé via variable d'environnement (Kaggle)
+RUNS_V2 = Path(os.environ.get("RUNS_V2", str(REPO / "runs/cv_v2")))
 
 
 def macro_f1(y, pred):
@@ -30,6 +31,10 @@ def macro_f1(y, pred):
 
 
 def find_split_csv(root: Path) -> Path:
+    # Variable d'environnement prioritaire (Kaggle)
+    env = os.environ.get("SPLIT_CSV")
+    if env and Path(env).exists():
+        return Path(env)
     for p in [root / "data/eda_local/split_v2_PRIVATE.csv",
               root / "eda_local/split_v2_PRIVATE.csv"]:
         if p.exists():
