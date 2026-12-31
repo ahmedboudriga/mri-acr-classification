@@ -6,7 +6,7 @@
 Le test v1 (results/test_cnn_ensemble.json) reste intact.
 Ce script écrit results/v2/test_cnn_v2_ensemble.json.
 """
-import argparse, json, sys
+import argparse, json, os, sys
 from pathlib import Path
 
 REPO    = Path(__file__).resolve().parents[2]
