@@ -12,23 +12,56 @@ selon l'échelle ACR (2 à 5) sur des images IRM en niveaux de gris.
 
 ```
 breast-mri-acr/
-├── app.py                        # Application de démonstration (Gradio)
+├── app.py                              # Application de démonstration (Gradio) — modèles v1
 ├── requirements.txt
-├── notebooks/                    # Un notebook par étape (Google Colab)
-│   ├── 01_eda.ipynb              # Exploration des données
-│   ├── 02_preprocessing.ipynb   # Prétraitement et split
-│   ├── 03_cnn_scratch.ipynb     # Approche 1 : CNN from scratch
-│   ├── 04_transfer_learning.ipynb  # Approches 2 et 3 : ResNet18
-│   └── 05_optimization.ipynb    # Ensemble et évaluation finale
+├── notebooks/
+│   ├── 01_eda.ipynb                    # V1 — Exploration des données
+│   ├── 02_preprocessing.ipynb         # V1 — Prétraitement et split
+│   ├── 03_cnn_scratch.ipynb           # V1 — CNN from scratch
+│   ├── 04_transfer_learning.ipynb     # V1 — ResNet18
+│   ├── 05_optimization.ipynb          # V1 — Ensemble et évaluation finale
+│   ├── 06_data_v2.ipynb               # V2 — Split corrigé + preprocessing amélioré
+│   ├── 07_cnn_v2.ipynb                # V2 — CNN scratch amélioré (Colab)
+│   ├── 08_transfer_v2.ipynb           # V2 — EfficientNet-B0 + ResNet18-ft (Colab)
+│   ├── 08_transfer_v2_kaggle.ipynb    # V2 — Transfer Learning (Kaggle)
+│   └── 09_optimisation_v2.ipynb       # V2 — Sélection + évaluation test (Kaggle)
 ├── src/
 │   ├── data/
-│   │   ├── preprocessing.py     # Transformations, Dataset, DataLoader
-│   │   ├── patients.py          # Parsing des noms de fichiers
-│   │   ├── split.py             # Découpage train/val/test par patiente
-│   │   └── explore_dataset.py   # Statistiques EDA
+│   │   ├── preprocessing.py           # V1 — Transformations, Dataset, DataLoader
+│   │   ├── preprocessing_v2.py        # V2 — Filtrage W0, augmentation renforcée
+│   │   ├── patients.py                # Parsing des noms de fichiers
+│   │   ├── split.py                   # V1 — Split par num
+│   │   ├── split_v2.py                # V2 — Split par (cls, num) — 58 patients réels
+│   │   └── explore_dataset.py         # Statistiques EDA
 │   ├── models/
-│   │   ├── cnn.py               # SmallCNN (4 blocs conv)
-│   │   └── transfer.py          # FrozenResNet18, FineTuneResNet18
+│   │   ├── cnn.py                     # SmallCNN (4 blocs conv)
+│   │   ├── cnn_v2.py                  # SmallCNNv2 (5 blocs, dropout progressif)
+│   │   └── transfer.py                # FrozenResNet18, FineTuneResNet18
+│   ├── training/
+│   │   ├── train.py                   # V1 — Entraînement
+│   │   └── train_v2.py                # V2 — Focal Loss, CosineAnnealingLR, class weights
+│   └── evaluation/
+│       ├── test.py                    # V1 — Évaluation ensemble CNN
+│       ├── test_v2.py                 # V2 — Évaluation ensemble CNN v2
+│       ├── gradcam.py                 # Grad-CAM sur CNN scratch
+│       └── generate_figures.py        # Génération figures du rapport
+├── results/
+│   ├── comparaison.md                 # V1 — Tableau comparatif
+│   ├── test_cnn_ensemble.json         # V1 — Résultats test (figé)
+│   ├── journal.md                     # V1 — Journal des expériences
+│   ├── rapport.md                     # V1 — Rapport technique
+│   ├── figures/                       # Figures générées (PNG)
+│   └── v2/
+│       ├── cnn_v2_results.json        # V2 — Résultats CNN v2
+│       ├── transfer_v2_results.json   # V2 — Résultats EfficientNet + ResNet18-ft
+│       ├── test_cnn_v2_ensemble.json  # V2 — Résultats test (figé)
+│       ├── rapport_v2.md              # V2 — Rapport technique complet
+│       └── comparaison_v2.md          # V2 — Tableau comparatif final
+├── runs/
+│   ├── cv/scratch_fold{0-3}/          # V1 — Checkpoints CNN scratch
+│   └── cv_v2/                         # V2 — Checkpoints CNN v2, EfficientNet, ResNet18-ft
+└── data/                              # Non versionné — données privées
+```
 │   ├── training/
 │   │   └── train.py             # Entraînement (3 approches, validation croisée)
 │   └── evaluation/
