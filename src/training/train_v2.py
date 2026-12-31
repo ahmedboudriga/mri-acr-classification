@@ -13,7 +13,7 @@ Usage :
     python train_v2.py --root /chemin/projet --out /chemin/runs/cnn_v2_fold0
                        --model scratch_v2 --fold 0
 """
-import argparse, json, platform, sys, time
+import argparse, json, os, platform, sys, time
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[1]
