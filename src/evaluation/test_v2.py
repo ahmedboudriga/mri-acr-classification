@@ -94,7 +94,10 @@ def main():
         return
 
     # ── Mode test ────────────────────────────────────────────────────────
-    out = REPO / "results/v2/test_cnn_v2_ensemble.json"
+    # Chemin de sortie : variable d'env OUT_JSON prioritaire, sinon results/v2/
+    out = Path(os.environ.get("OUT_JSON",
+               str(REPO / "results/v2/test_cnn_v2_ensemble.json")))
+    out.parent.mkdir(parents=True, exist_ok=True)
     if out.exists():
         sys.exit(f"Le test v2 a déjà été évalué : {out}")
 
@@ -105,7 +108,10 @@ def main():
 
     meta = test[["path", "cls", "num", "suffix"]].copy()
     meta[CLASSES] = p
-    meta.to_csv(REPO / "runs/test_v2_predictions_PRIVATE.csv", index=False)
+    # Écrire les prédictions dans le dossier de sortie (pas REPO qui peut être read-only)
+    out_dir = Path(os.environ.get("OUT_JSON", str(out))).parent
+    pred_csv = out_dir / "test_v2_predictions_PRIVATE.csv"
+    meta.to_csv(pred_csv, index=False)
 
     group = "patient" if "patient" in meta.columns else "num"
     exam  = meta.groupby(["cls", group, "suffix"])[CLASSES].mean()
