@@ -146,29 +146,34 @@ def main():
     print(f"Device : {device}")
 
     # ── Données ──────────────────────────────────────────────────────────
-    # Chercher le split dans root/data/eda_local/ ou root/eda_local/
-    for candidate in [
-        args.root / "data/eda_local/split_v2_PRIVATE.csv",
-        args.root / "eda_local/split_v2_PRIVATE.csv",
-    ]:
-        if candidate.exists():
-            split_csv = candidate
-            break
+    # Chercher le split : variable d'env prioritaire, puis root/data/eda_local/, puis root/eda_local/
+    split_csv = None
+    env_split = os.environ.get("SPLIT_CSV")
+    if env_split and Path(env_split).exists():
+        split_csv = Path(env_split)
     else:
-        # fallback v1
         for candidate in [
-            args.root / "data/eda_local/split_PRIVATE.csv",
-            args.root / "eda_local/split_PRIVATE.csv",
+            args.root / "data/eda_local/split_v2_PRIVATE.csv",
+            args.root / "eda_local/split_v2_PRIVATE.csv",
         ]:
             if candidate.exists():
                 split_csv = candidate
-                print(f"[WARN] split_v2 absent, utilisation de {split_csv.name}")
                 break
-        else:
-            raise FileNotFoundError(
-                f"Aucun fichier split trouvé dans {args.root}/eda_local/ "
-                "ni dans {args.root}/data/eda_local/"
-            )
+        if split_csv is None:
+            for candidate in [
+                args.root / "data/eda_local/split_PRIVATE.csv",
+                args.root / "eda_local/split_PRIVATE.csv",
+            ]:
+                if candidate.exists():
+                    split_csv = candidate
+                    print(f"[WARN] split_v2 absent, utilisation de {split_csv.name}")
+                    break
+    if split_csv is None:
+        raise FileNotFoundError(
+            f"Aucun fichier split trouvé sous {args.root}. "
+            "Définir SPLIT_CSV ou placer split_v2_PRIVATE.csv dans eda_local/."
+        )
+    print(f"Split : {split_csv}")
 
     # Trouver le dossier contenant dataset2/
     for data_root in [args.root / "data", args.root]:
