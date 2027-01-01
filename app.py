@@ -33,10 +33,10 @@ RUNS = REPO / "runs/cv"
 N_FOLDS = 4
 
 ACR_DESCRIPTIONS = {
-    "ACR2": "Seins entièrement graisseux — Risque très faible",
-    "ACR3": "Seins à densité hétérogène — Risque faible",
-    "ACR4": "Seins à densité hétérogène prédominante — Risque intermédiaire",
-    "ACR5": "Seins extrêmement denses — Risque élevé",
+    "ACR2": "Aspect bénin",
+    "ACR3": "Probablement bénin (surveillance)",
+    "ACR4": "Aspect suspect",
+    "ACR5": "Très évocateur de malignité",
 }
 
 # ---------------------------------------------------------------------------

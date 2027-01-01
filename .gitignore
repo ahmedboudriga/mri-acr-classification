@@ -19,3 +19,8 @@ resultats_prives/
 *.pt
 *.zip
 *PRIVATE*
+
+# brouillons de rapport
+results/rapport.md
+results/rapport_final.md
+results/v2/rapport_v2.md

@@ -1,6 +1,6 @@
 # Classification d'IRM mammaires — ACR2 à ACR5
 
-Projet académique de deep learning appliqué à la classification de densité mammaire
+Projet académique de deep learning appliqué à la classification des catégories ACR (BI-RADS) en IRM mammaire
 selon l'échelle ACR (2 à 5) sur des images IRM en niveaux de gris.
 
 > **Avertissement** : projet à visée pédagogique, non destiné au diagnostic médical.
@@ -220,7 +220,7 @@ Conv(128→256) + BN + ReLU + MaxPool2d→  14×14
 AdaptiveAvgPool2d(1) → Flatten → Dropout(0.4) → Linear(256→4)
 ```
 
-Paramètres : ~1,2 M. Entrée : 1×224×224 (niveaux de gris).
+Paramètres : ~0,39 M. Entrée : 1×224×224 (niveaux de gris).
 
 ### Approche 2 — ResNet18 gelé
 
@@ -272,17 +272,11 @@ inversement proportionnels à la fréquence de classe.
 
 ## Références
 
-1. Sickles EA, D'Orsi CJ, Bassett LW, et al. *ACR BI-RADS® Mammography*. 5th ed.
-   American College of Radiology, 2013. — Définition de l'échelle ACR.
+1. Whitney HM et al. Comparison of Breast MRI Tumor Classification Using Radiomics, Transfer Learning and Fusion Methods. https://pmc.ncbi.nlm.nih.gov/articles/PMC8152568/
+2. Bakay MS. A hybrid deep learning framework for accurate breast cancer classification using MRI images. https://pmc.ncbi.nlm.nih.gov/articles/PMC13366622/
+3. Adam R et al. Deep learning applications to breast cancer detection by MRI: a literature review. https://pmc.ncbi.nlm.nih.gov/articles/PMC10367400/
+4. Brader P et al. Development and external validation of a deep learning-based BI-RADS prediction model for breast MRI. https://pubmed.ncbi.nlm.nih.gov/42804814/
 
-2. Selvaraju RR, Cogswell M, Das A, et al. *Grad-CAM: Visual Explanations from Deep
-   Networks via Gradient-based Localization*. ICCV 2017.
-   [arXiv:1610.02391](https://arxiv.org/abs/1610.02391) — Méthode d'interprétabilité utilisée.
-
-3. He K, Zhang X, Ren S, Sun J. *Deep Residual Learning for Image Recognition*.
-   CVPR 2016. [arXiv:1512.03385](https://arxiv.org/abs/1512.03385) — Architecture ResNet18.
-
-4. Salehi P, Chalechale A. *Pix2Pix-based Stain-to-Stain Translation: A Solution
-   for Robust Stain Normalization in Histopathology Images Analysis*.
-   2020 International Conference on Machine Vision and Image Processing (MVIP). — 
-   Exemple d'approche transfer learning sur images médicales en niveaux de gris.
+## Modèle final (fourni séparément)
+Placer les 4 fichiers dans `runs/cv/scratch_fold0/best.pt` à `runs/cv/scratch_fold3/best.pt`,
+puis lancer `python app.py`. Les paramètres de normalisation sont inclus dans chaque fichier.
