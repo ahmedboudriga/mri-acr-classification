@@ -69,7 +69,7 @@ Arrêt anticipé très tôt (époque 1 pour le pli 3) : signal très bruité.
 | ResNet18 gelé | 0,233 ± 0,048 | 0,300 |
 | ResNet18 fine-tuning | 0,226 ± 0,028 | 0,307 |
 
-Les deux approches ResNet18 sont moins stables que le CNN scratch.  
+Les deux approches ResNet18 n'améliorent pas le CNN scratch.  
 Le fine-tuning avec class weights ne compense pas la faiblesse du signal.
 
 ---
@@ -111,8 +111,12 @@ Causes probables : faible nombre de patientes, distribution shift entre plis,
 
 ## Limites identifiées
 
-1. **Peu de patientes** (36) : ~5–6 patients par classe en entraînement. Généralisation structurellement limitée.
+1. **Peu de patientes** (36). Généralisation structurellement limitée.
 2. **Étiquette d'examen** : chaque coupe reçoit l'étiquette ACR de l'examen entier, indépendamment de son contenu informatif.
 3. **Coupes W0** (probablement avant injection) : incluses sans filtrage, signal différent des coupes post-injection.
 4. **Numéros partagés entre classes** : 22 numéros présents dans plusieurs classes. Hypothèse de numéro = patient non prouvée.
 5. **Test vu** : le jeu de test a été évalué une fois. Il ne peut plus servir d'évaluation indépendante pour de futures variantes.
+
+## Étape 7 — V2 exploratoire
+
+Détails et réserves : `results/v2/comparaison_v2.md`. Non retenue.

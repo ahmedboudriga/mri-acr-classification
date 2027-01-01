@@ -145,3 +145,11 @@ Niveaux de gris, masquage du texte incrusté, mise au carré, 224×224, normalis
 2. Bakay MS. A hybrid deep learning framework for accurate breast cancer classification using MRI images. https://pmc.ncbi.nlm.nih.gov/articles/PMC13366622/
 3. Adam R et al. Deep learning applications to breast cancer detection by magnetic resonance imaging: a literature review. https://pmc.ncbi.nlm.nih.gov/articles/PMC10367400/
 4. Brader P et al. Development and external validation of a deep learning-based BI-RADS prediction model for breast MRI. https://pubmed.ncbi.nlm.nih.gov/42804814/
+
+## Grad-CAM
+
+```bash
+python src/evaluation/gradcam.py
+```
+
+Les exemples viennent du pli de validation 0 : pour les modèles des plis 1 à 3, ces images ont servi à l'entraînement.

@@ -15,23 +15,21 @@
 | Accuracy image | 0,188 | 0,078 |
 | Macro-F1 image | 0,182 | 0,105 |
 | Macro-F1 examen | 0,146 | 0,000 |
-| Examens test | 14 | — |
+| Examens test | 14 | 13 |
 
 ## Décision finale
 
-**Modèle retenu : CNN scratch v1 (ensemble 4 plis)** — meilleur macro-F1 test (0,182).
-
-Les améliorations v2 (filtrage W0, Focal Loss, CosineAnnealingLR, augmentation renforcée,
-split corrigé sur 58 patients réels) n'apportent pas de gain significatif sur le test.
-La variance inter-plis est plus grande que les différences entre versions, ce qui confirme
-que les performances sont limitées par la taille du dataset (58 patients) et non par
-l'architecture ou les hyperparamètres.
+**Modèle retenu : CNN from scratch V1 (ensemble des 4 plis)**, choisi sur le macro-F1 de
+validation croisée (0,249), avant l'évaluation sur le test. La V2 est exploratoire : elle a
+été conçue après observation du test V1, et son découpage par (classe, numéro) peut mélanger
+des patientes si un numéro partagé désigne une même personne. La cause des faibles
+performances n'est pas établie ; le petit nombre de patientes est une explication probable.
 
 ## Différences V1 → V2
 
 | Composant | V1 | V2 |
 |---|---|---|
-| Split | Par `num` (36 numéros) | Par `(cls, num)` (58 patients réels) |
+| Split | Par `num` (36 numéros) | Par `(cls, num)` (58 couples) |
 | Filtrage W | Aucun | W0 exclu (−1 496 images) |
 | Augmentation | Standard | Renforcée (flip vertical, blur) |
 | Perte | CrossEntropy | Focal Loss (γ=2) |
