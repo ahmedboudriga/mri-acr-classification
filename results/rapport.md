@@ -93,7 +93,7 @@ Bloc 4 : Conv(128→256)+ BN + ReLU + MaxPool2d(2)      → 256×14×14
 AdaptiveAvgPool2d(1) → Flatten → Dropout(0.4) → Linear(256→4)
 ```
 
-Paramètres totaux : ~1,2 M. Entraînable : ~1,2 M.
+Paramètres totaux : ~0,39 M. Entraînable : ~0,39 M.
 
 ### 4.2 Approche 2 — ResNet18 backbone gelé
 
@@ -109,7 +109,7 @@ Même base que l'approche 2, avec `layer4` dégelée.
 Poids de classe inversement proportionnels à la fréquence dans le train,
 pour compenser le déséquilibre.
 
-Paramètres entraînables : ~2,1 M (layer4 + fc).
+Paramètres entraînables : ~8,40 M (layer4 + fc).
 
 ### 4.4 Protocole d'entraînement commun
 

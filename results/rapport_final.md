@@ -6,7 +6,7 @@
 
 ## 1. Introduction et problématique
 
-L'imagerie par résonance magnétique (IRM) mammaire permet l'analyse des tissus mammaires et l'identification d'anomalies. L'échelle ACR (American College of Radiology) classe la densité du tissu mammaire en quatre catégories : ACR2 (seins entièrement graisseux), ACR3 (densité diffuse), ACR4 (densité hétérogène prédominante) et ACR5 (seins extrêmement denses) [1]. La densité mammaire est un facteur de risque reconnu : un sein dense masque davantage les lésions et est associé à un risque accru de cancer.
+L'imagerie par résonance magnétique (IRM) mammaire permet l'analyse des tissus mammaires et l'identification d'anomalies. L'échelle ACR BI-RADS (American College of Radiology — Breast Imaging Reporting and Data System) classe les examens mammaires en catégories de suspicion de malignité : ACR2 (aspect bénin), ACR3 (probablement bénin, surveillance recommandée), ACR4 (anomalie suspecte, biopsie à envisager) et ACR5 (forte suspicion de malignité) [1]. La densité mammaire est un facteur associé : un sein dense (ACR4/ACR5) masque davantage les lésions et est associé à un risque accru de cancer non détecté.
 
 L'objectif de ce projet est de développer un système de classification automatique des IRM mammaires selon l'échelle ACR, en comparant plusieurs approches de deep learning, puis en proposant une phase d'amélioration (v2) visant à corriger les limites identifiées en v1.
 
@@ -106,7 +106,7 @@ Vérification anti-fuite par assertion à chaque chargement.
 
 ### 5.1 Approche 1 — CNN from scratch
 
-**V1 — SmallCNN** : 4 blocs Conv+BN+ReLU+MaxPool, Dropout 0,4, Linear 256→4. ~1,2 M paramètres.
+**V1 — SmallCNN** : 4 blocs Conv+BN+ReLU+MaxPool, Dropout 0,4, Linear 256→4. ~0,39 M paramètres.
 
 ```
 1×224×224 → bloc(1→32) → bloc(32→64) → bloc(64→128) → bloc(128→256)
